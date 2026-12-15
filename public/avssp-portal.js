@@ -507,7 +507,7 @@
         if (n > maxNum) maxNum = n;
       }
     }
-    return "AVSSP-" + year + "-" + String(maxNum + 1).padStart(4, "0");
+    return "AVSSP-" + year + "-27-" + String(maxNum + 1).padStart(4, "0");
   }
 
   function formatCategoryLabel(cat) {
