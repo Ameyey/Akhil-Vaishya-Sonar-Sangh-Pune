@@ -191,7 +191,7 @@
       if (!activeReceiptNo) {
         activeReceiptNo = localStorage.getItem(STORAGE_ACTIVE_RECEIPT);
       }
-    } catch (_) {}
+    } catch (_) { }
 
     if (currentUser.role === "admin") {
       if (basicDashNav) basicDashNav.classList.add("hidden");
@@ -291,7 +291,7 @@
       if (activeReceiptNo) {
         localStorage.setItem(STORAGE_ACTIVE_RECEIPT, activeReceiptNo);
       }
-    } catch (_) {}
+    } catch (_) { }
   };
 
   window.category = function (type) {
@@ -698,7 +698,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fileName: fileName, pdfBase64: pdfBase64 }),
       });
-    } catch (_) {}
+    } catch (_) { }
   }
 
   async function triggerPdfDownload(record, pdfBlob) {
@@ -942,12 +942,18 @@
       "रक्कम: " + formatMoney(r.amount) + "\n" +
       "UTR: " + r.utr;
 
-    var pdfBlob = await buildReceiptPdfBlob(r);
-    await triggerPdfDownload(r, pdfBlob);
-
     var cleanPhone = String(r.phone || "").replace(/\D/g, "");
     var waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
-    window.location.href = "whatsapp://send?phone=" + encodeURIComponent(waPhone) + "&text=" + encodeURIComponent(text);
+    var waUrl = "whatsapp://send?phone=" + encodeURIComponent(waPhone) + "&text=" + encodeURIComponent(text);
+
+    // Open WhatsApp immediately without waiting for PDF canvas/API save
+    window.location.href = waUrl;
+
+    buildReceiptPdfBlob(r)
+      .then(function (pdfBlob) {
+        return triggerPdfDownload(r, pdfBlob);
+      })
+      .catch(function () { });
   };
 
   function renderBasicDashboard() {
